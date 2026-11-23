@@ -1,53 +1,39 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
     <title>Daftar Buku</title>
 </head>
 <body>
-
     <h1>Daftar Buku</h1>
+    <p><a href="{{ route('buku.create') }}">Tambah Buku</a></p>
 
-    <form action="{{ route('buku.index') }}" method="GET">
-        <input
-            type="text"
-            name="cari"
-            placeholder="Cari judul buku..."
-            value="{{ $cari }}"
-        >
-        <button type="submit">Cari</button>
-        <a href="{{ route('buku.index') }}">Reset</a>
-    </form>
-
-    <br>
-
-    @if (count($buku) > 0)
-        <table border="1" cellpadding="10" cellspacing="0">
-            <thead>
-                <tr>
-                    <th>Kode Buku</th>
-                    <th>Judul Buku</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($buku as $item)
-                    <tr>
-                        <td>{{ $item['kode'] }}</td>
-                        <td>{{ $item['judul'] }}</td>
-                        <td>
-                            <a href="{{ route('buku.show', $item['kode']) }}">
-                                Detail
-                            </a>
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    @else
-        <p>Data buku tidak ditemukan.</p>
+    @if (session('status'))
+        <p>{{ session('status') }}</p>
     @endif
 
+    <table border="1">
+        <tr>
+            <th>Kode</th>
+            <th>Judul</th>
+            <th>Kategori</th>
+            <th>Aksi</th>
+        </tr>
+        @foreach ($bukus as $buku)
+            <tr>
+                <td>{{ $buku->kode }}</td>
+                <td>{{ $buku->judul }}</td>
+                <td>{{ $buku->kategori->nama }}</td>
+                <td>
+                    <a href="{{ route('buku.edit', $buku) }}">Ubah</a>
+                    <form action="{{ route('buku.destroy', $buku) }}" method="POST">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit">Hapus</button>
+                    </form>
+                </td>
+            </tr>
+        @endforeach
+    </table>
 </body>
 </html>

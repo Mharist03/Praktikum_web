@@ -3,33 +3,64 @@
 namespace App\Http\Controllers;
 
 use App\Models\Buku;
+use App\Models\Kategori;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\Rule;
 
 class BukuController extends Controller
 {
-    public function index(Request $request)
+    public function index(): View
     {
-        $cari = $request->query('cari');
-
-        $buku = Buku::getAll();
-
-        if ($cari) {
-            $buku = array_filter($buku, function ($item) use ($cari) {
-                return stripos($item['judul'], $cari) !== false;
-            });
-        }
-
-        return view('buku.index', compact('buku', 'cari'));
+        return view('buku.index', [
+            'bukus' => Buku::with('kategori')->orderBy('id')->get()
+        ]);
     }
 
-    public function show($kode)
+    public function create(): View
     {
-        $buku = Buku::findByKode($kode);
+        return view('buku.form', [
+            'buku' => new Buku(),
+            'kategoris' => Kategori::orderBy('nama')->get()
+        ]);
+    }
 
-        if (!$buku) {
-            abort(404);
-        }
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'kode' => ['required', 'max:10', 'unique:bukus,kode'],
+            'judul' => ['required', 'max:255'],
+            'kategori_id' => ['required', 'exists:kategoris,id'],
+        ]);
 
-        return view('buku.show', compact('buku'));
+        Buku::create($data);
+        return redirect()->route('buku.index')->with('status', 'Buku ditambahkan.');
+    }
+
+    public function edit(Buku $buku): View
+    {
+        return view('buku.form', [
+            'buku' => $buku,
+            'kategoris' => Kategori::orderBy('nama')->get()
+        ]);
+    }
+
+    public function update(Request $request, Buku $buku): RedirectResponse
+    {
+        $data = $request->validate([
+            'kode' => ['required', 'max:10', Rule::unique('bukus', 'kode')->ignore($buku->id)],
+            'judul' => ['required', 'max:255'],
+            'kategori_id' => ['required', 'exists:kategoris,id'],
+        ]);
+
+        $buku->update($data);
+        return redirect()->route('buku.index')->with('status', 'Buku diperbarui.');
+    }
+
+    public function destroy(Buku $buku): RedirectResponse
+    {
+        $buku->delete();
+        return redirect()->route('buku.index')->with('status', 'Buku dihapus.');
     }
 }

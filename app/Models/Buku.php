@@ -1,26 +1,16 @@
 <?php
+
 namespace App\Models;
 
-class Buku
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Buku extends Model
 {
-    public static function getAll()
-    {
-        return [
-            ['kode' => 'BK004', 'judul' => 'Pemrograman Web'],
-            ['kode' => 'BK001', 'judul' => 'Dasar PHP'],
-            ['kode' => 'BK002', 'judul' => 'Belajar Laravel'],
-            ['kode' => 'BK003', 'judul' => 'Logika Web'],
-        ];
-    }
+    protected $fillable = ['kode', 'judul', 'kategori_id'];
 
-    public static function findByKode($kode)
+    public function kategori(): BelongsTo
     {
-        foreach (self::getAll() as $item) {
-            if ($item['kode'] === $kode) {
-                return $item;
-            }
-        }
-
-        return null;
+        return $this->belongsTo(Kategori::class);
     }
 }
